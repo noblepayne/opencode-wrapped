@@ -1,0 +1,11 @@
+line-length = 110
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+# Percent formatting is deliberate in the fixed-width terminal tables: the column
+# widths are the design, and f-strings read worse there.
+ignore = ["UP031", "E501"]
+
+[lint.per-file-ignores]
+"tests/*.py" = ["E402"]

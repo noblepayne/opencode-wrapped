@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "about": "Output contract for `wrapped.py stats`. Types are checked by tests/contract.py; `?` marks an optional key. This file is the source of truth; there is no prose schema.",
+  "fields": {
+    "schema": "int",
+    "generated_at": "string",
+    "share_safe": "bool",
+    "redacted?": "bool",
+    "scope": {
+      "mode": "string",
+      "year?": "int"
+    },
+    "totals": {
+      "sessions": "int",
+      "active_days": "int",
+      "streak_days": "int",
+      "models": "int",
+      "tokens": "int",
+      "input": "int",
+      "output": "int",
+      "reasoning": "int",
+      "cache_read": "int",
+      "cache_write": "int",
+      "cache_share": "float",
+      "compactions": "int",
+      "sessions_compacted": "int",
+      "notional_cost": "float",
+      "tool_calls": "int"
+    },
+    "top_models": [
+      {
+        "model": "string",
+        "tokens": "int",
+        "share": "float",
+        "providers?": [
+          {
+            "provider": "string",
+            "tokens": "int"
+          }
+        ]
+      }
+    ],
+    "top_projects": [
+      {
+        "label": "string",
+        "tokens": "int"
+      }
+    ],
+    "months": [
+      {
+        "month": "string",
+        "sessions": "int"
+      }
+    ],
+    "range?": {
+      "start": "string",
+      "end": "string",
+      "days": "int"
+    },
+    "busiest_day?": {
+      "date": "string",
+      "sessions": "int"
+    },
+    "peak_hour?": "int",
+    "by_source?": [
+      {
+        "key": "string",
+        "label": "string",
+        "tokens": "int",
+        "share": "float",
+        "notional_cost": "float"
+      }
+    ],
+    "tools": [
+      {
+        "name": "string",
+        "calls": "int"
+      }
+    ],
+    "days": [
+      {
+        "date": "string",
+        "sessions": "int"
+      }
+    ]
+  },
+  "rules": {
+    "shares": "every `share` is a fraction of totals.tokens, to 3 decimals",
+    "cache_share": "cache_read / tokens",
+    "notional_cost": "the store's cost column, summed; accounting, not cash",
+    "sources": "optional, emitted only with --cost. Cost-first, using only what the store records: local inference endpoint = local; opencode-go with a recorded cost = allowance; any other recorded cost = paid; no recorded cost = free; unusable metadata = unknown",
+    "share_safe": "labels redacted to project-N and private-model-N; public tool, provider and model names are kept; redacted=true",
+    "nulls": "Never null. An optional key is omitted when its value is unknown; a present key always has the declared type. Absence means unknown.",
+    "tools": "tool calls per session, merged across the v1 part table, v2 session_message and session_part (max for the migrated era, plus the later era), summed over the selected scope, top 10",
+    "models": "one row per model id, summed across providers; providers[] carries the split, masked to `private` for unknown providers, and omitted with --share --strict",
+    "days": "one entry per active date, for the heatmap"
+  }
+}
